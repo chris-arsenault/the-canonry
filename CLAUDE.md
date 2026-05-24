@@ -1,4 +1,4 @@
-# CLAUDE.md
+# Agent Instructions
 
 ## CRITICAL: Forbidden Git Commands
 
@@ -8,7 +8,26 @@
 
 **NEVER build this project.** Do not run `npm run build`, `npx vite build`, `npx tsc --noEmit`, or any other build/compile command. Builds are useless for verification in this codebase, waste time and tokens, and frequently crash the running HMR dev server. The dev server handles its own incremental compilation — you do not need to verify anything compiles.
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI agents when working with code in this repository.
+
+## Managing AI-Generated Planning Documents
+
+AI assistants often create planning and design documents during development:
+
+- `PLAN.md`, `IMPLEMENTATION.md`, `ARCHITECTURE.md`
+- `DESIGN.md`, `CODEBASE_SUMMARY.md`, `INTEGRATION_PLAN.md`
+- `TESTING_GUIDE.md`, `TECHNICAL_DESIGN.md`, and similar files
+
+Use a dedicated `history/` directory for ephemeral AI-generated planning and
+design docs. Keep the repository root focused on permanent project files, and
+only access `history/` when explicitly asked to review past planning.
+
+Optional `.gitignore` entry:
+
+```gitignore
+# AI planning documents (ephemeral)
+history/
+```
 
 ## Project Overview
 
