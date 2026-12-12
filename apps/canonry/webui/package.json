@@ -20,7 +20,6 @@
     "@the-canonry/image-store": "workspace:*",
     "@the-canonry/shared-components": "workspace:*",
     "@the-canonry/world-store": "workspace:*",
-    "amazon-cognito-identity-js": "^6.3.12",
     "jszip": "^3.10.1",
     "prop-types": "^15.8.1",
     "react": "^19.2.0",

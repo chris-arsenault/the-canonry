@@ -1,16 +1,26 @@
 /**
  * useAppEffects - Lifecycle effects for the Canonry shell.
  *
- * Handles: Cognito token extraction, cross-MFE navigation, hash routing,
+ * Handles: Ahara sign-in completion and refresh, cross-MFE navigation, hash routing,
  * Illuminator world-data-changed events.
  */
 
 import { useEffect } from "react";
 import { useCanonryUiStore } from "../stores/useCanonryUiStore";
 import { useCanonryAwsStore } from "../stores/useCanonryAwsStore";
-import { extractCognitoTokensFromUrl, clearCognitoHash } from "../aws/cognitoAuth";
-import { getUserPoolSession, sessionToTokens } from "../aws/cognitoUserAuth";
+import {
+  completeSignInIfCallback,
+  refreshTokens,
+  usernameFromTokens,
+} from "../aws/cognitoUserAuth";
 import { isTokenValid } from "../aws/awsConfigStorage";
+
+type AwsTokens = Record<string, unknown>;
+
+interface SignInStore {
+  config: Record<string, unknown>;
+  setStatus: (status: { state: string; detail: string }) => void;
+}
 
 interface UseAppEffectsParams {
   activeTab: string | null;
@@ -50,34 +60,32 @@ export function useAppEffects({
   const setAwsTokens = useCanonryAwsStore((s) => s.setTokens);
   const setAwsUserLabel = useCanonryAwsStore((s) => s.setUserLabel);
 
-  // Extract Cognito tokens from URL hash on mount
+  // Finish an Ahara sign-in redirect on mount
   useEffect(() => {
-    const tokens = extractCognitoTokensFromUrl();
-    if (tokens) {
-      setAwsTokens(tokens);
-      clearCognitoHash();
-    }
+    const { config, setStatus } = useCanonryAwsStore.getState() as SignInStore;
+    completeSignInIfCallback(config)
+      .then((tokens: AwsTokens | null) => {
+        if (!tokens) return;
+        setAwsTokens(tokens);
+        setStatus({ state: "idle", detail: "Signed in." });
+      })
+      .catch((err: Error) => setStatus({ state: "error", detail: err.message }));
   }, [setAwsTokens]);
 
-  // Try to restore Cognito session from user pool
+  // Keep the session: refresh an expired ID token, label the signed-in user
   useEffect(() => {
     let canceled = false;
-    const userPoolConfigured = Boolean(
-      awsConfig?.cognitoUserPoolId && awsConfig?.cognitoClientId,
-    );
-    if (!userPoolConfigured || isTokenValid(awsTokens)) return;
-    getUserPoolSession(awsConfig)
-      .then((session: Record<string, unknown> | null) => {
-        if (canceled || !session) return;
-        const nextTokens = sessionToTokens(session);
-        if (nextTokens) setAwsTokens(nextTokens);
-        const payload = (
-          session.getIdToken as () => { payload: Record<string, string> }
-        )?.()?.payload;
-        const username = payload?.["cognito:username"] || "";
-        if (username) setAwsUserLabel(username);
+    if (isTokenValid(awsTokens)) {
+      setAwsUserLabel(usernameFromTokens(awsTokens));
+      return;
+    }
+    refreshTokens(awsConfig, awsTokens)
+      .then((tokens: AwsTokens | null) => {
+        if (!canceled && tokens) setAwsTokens(tokens);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!canceled) setAwsTokens(null);
+      });
     return () => {
       canceled = true;
     };

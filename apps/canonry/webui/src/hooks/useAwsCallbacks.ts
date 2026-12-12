@@ -7,7 +7,7 @@
 
 import { useCallback, useMemo, type RefObject } from "react";
 import { useCanonryAwsStore } from "../stores/useCanonryAwsStore";
-import { signInWithUserPool, signOutUserPool, sessionToTokens } from "../aws/cognitoUserAuth";
+import { beginSignIn, signOutOfAhara } from "../aws/cognitoUserAuth";
 import {
   createS3Client,
   syncProjectImagesToS3,
@@ -37,20 +37,10 @@ function errorDetail(err: unknown, fallback: string): string {
 // ---------------------------------------------------------------------------
 
 async function doLogin(): Promise<void> {
-  const { username, password, config, setStatus, setTokens, setUserLabel, setPassword } =
-    useCanonryAwsStore.getState();
-  if (!username || !password) {
-    alert("Enter username and password.");
-    return;
-  }
+  const { config, setStatus } = useCanonryAwsStore.getState();
   try {
-    setStatus({ state: "working", detail: "Signing in..." });
-    const session = await signInWithUserPool({ username, password, config });
-    const nextTokens = sessionToTokens(session);
-    if (nextTokens) setTokens(nextTokens);
-    setUserLabel(username);
-    setPassword("");
-    setStatus({ state: "idle", detail: "Signed in." });
+    setStatus({ state: "working", detail: "Opening Ahara sign-in..." });
+    await beginSignIn(config);
   } catch (err) {
     console.error("Failed to sign in:", err);
     setStatus({ state: "error", detail: errorDetail(err, "Sign in failed.") });
@@ -58,11 +48,10 @@ async function doLogin(): Promise<void> {
 }
 
 function doLogout(): void {
-  const { config, setTokens, setUserLabel, setStatus } = useCanonryAwsStore.getState();
-  signOutUserPool(config);
+  const { config, setTokens, setUserLabel } = useCanonryAwsStore.getState();
   setTokens(null);
   setUserLabel("");
-  setStatus({ state: "idle", detail: "Signed out." });
+  signOutOfAhara(config);
 }
 
 async function doBrowsePrefixes(s3Client: S3Client | null): Promise<void> {

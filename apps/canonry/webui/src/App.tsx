@@ -61,15 +61,11 @@ export default function App() {
   const awsTokens = useCanonryAwsStore((s) => s.tokens);
   const awsStatus = useCanonryAwsStore((s) => s.status);
   const awsBrowseState = useCanonryAwsStore((s) => s.browseState);
-  const awsUsername = useCanonryAwsStore((s) => s.username);
-  const awsPassword = useCanonryAwsStore((s) => s.password);
   const awsUserLabel = useCanonryAwsStore((s) => s.userLabel);
   const awsSyncProgress = useCanonryAwsStore((s) => s.syncProgress);
   const awsUploadPlan = useCanonryAwsStore((s) => s.uploadPlan);
   const snapshotStatus = useCanonryAwsStore((s) => s.snapshotStatus);
   const updateAwsConfig = useCanonryAwsStore((s) => s.updateConfig);
-  const setAwsUsername = useCanonryAwsStore((s) => s.setUsername);
-  const setAwsPassword = useCanonryAwsStore((s) => s.setPassword);
   const openAwsModal = useCanonryAwsStore((s) => s.openModal);
   const closeAwsModal = useCanonryAwsStore((s) => s.closeModal);
 
@@ -376,11 +372,7 @@ export default function App() {
           awsReady={awsReady}
           awsLoginConfigured={awsLoginConfigured}
           userLabel={awsUserLabel}
-          username={awsUsername}
-          password={awsPassword}
           onUpdateConfig={updateAwsConfig}
-          onSetUsername={setAwsUsername}
-          onSetPassword={setAwsPassword}
           onClose={closeAwsModal}
           onLogin={() => void awsCallbacks.handleAwsLogin()}
           onLogout={awsCallbacks.handleAwsLogout}

@@ -5,6 +5,7 @@
  */
 
 import React, { useCallback, useRef } from "react";
+import { DEFAULT_COGNITO_DOMAIN } from "../aws/cognitoUserAuth";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -15,6 +16,7 @@ interface AwsConfig {
   identityPoolId: string;
   cognitoUserPoolId: string;
   cognitoClientId: string;
+  cognitoDomain?: string;
   imageBucket: string;
   imagePrefix: string;
   useS3Images: boolean;
@@ -70,11 +72,7 @@ interface AwsSyncModalProps {
   awsReady: boolean;
   awsLoginConfigured: boolean;
   userLabel: string;
-  username: string;
-  password: string;
   onUpdateConfig: (patch: Partial<AwsConfig>) => void;
-  onSetUsername: (v: string) => void;
-  onSetPassword: (v: string) => void;
   onClose: () => void;
   onLogin: () => void;
   onLogout: () => void;
@@ -150,11 +148,7 @@ function CognitoAuthSection({
   config,
   hasAwsToken,
   userLabel,
-  username,
-  password,
   onUpdateConfig,
-  onSetUsername,
-  onSetPassword,
   onLogin,
   onLogout,
 }: Readonly<Pick<
@@ -162,11 +156,7 @@ function CognitoAuthSection({
   | "config"
   | "hasAwsToken"
   | "userLabel"
-  | "username"
-  | "password"
   | "onUpdateConfig"
-  | "onSetUsername"
-  | "onSetPassword"
   | "onLogin"
   | "onLogout"
 >>) {
@@ -214,6 +204,16 @@ function CognitoAuthSection({
             className="aws-input"
           />
         </div>
+        <div className="aws-field">
+          <label htmlFor="sign-in-domain" className="aws-label">Sign-in Domain</label>
+          <input
+            id="sign-in-domain"
+            value={config.cognitoDomain ?? ""}
+            onChange={(e) => onUpdateConfig({ cognitoDomain: e.target.value })}
+            placeholder={DEFAULT_COGNITO_DOMAIN}
+            className="aws-input"
+          />
+        </div>
       </div>
       <div className="aws-credentials">
         {hasAwsToken ? (
@@ -224,31 +224,8 @@ function CognitoAuthSection({
             <button className="btn-sm" onClick={onLogout}>Sign Out</button>
           </div>
         ) : (
-          <div className="aws-login-grid">
-            <div className="aws-field">
-              <label htmlFor="username" className="aws-label">Username</label>
-              <input
-                id="username"
-                value={username}
-                onChange={(e) => onSetUsername(e.target.value)}
-                placeholder="username"
-                className="aws-input"
-              />
-            </div>
-            <div className="aws-field">
-              <label htmlFor="password" className="aws-label">Password</label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => onSetPassword(e.target.value)}
-                placeholder="password"
-                className="aws-input"
-              />
-            </div>
-            <div className="aws-login-submit">
-              <button className="btn-sm btn-sm-primary" onClick={onLogin}>Sign In</button>
-            </div>
+          <div className="aws-login-submit">
+            <button className="btn-sm btn-sm-primary" onClick={onLogin}>Sign in with Ahara</button>
           </div>
         )}
       </div>
@@ -552,11 +529,7 @@ export default function AwsSyncModal({
             config={config}
             hasAwsToken={hasAwsToken}
             userLabel={userLabel}
-            username={username}
-            password={password}
             onUpdateConfig={onUpdateConfig}
-            onSetUsername={onSetUsername}
-            onSetPassword={onSetPassword}
             onLogin={onLogin}
             onLogout={onLogout}
           />

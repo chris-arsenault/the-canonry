@@ -14,12 +14,14 @@ import {
   saveAwsTokens,
   clearAwsTokens,
 } from "../aws/awsConfigStorage";
+import { DEFAULT_COGNITO_DOMAIN } from "../aws/cognitoUserAuth";
 
 const DEFAULT_AWS_CONFIG = {
   region: "",
   identityPoolId: "",
   cognitoUserPoolId: "",
   cognitoClientId: "",
+  cognitoDomain: DEFAULT_COGNITO_DOMAIN,
   imageBucket: "",
   imagePrefix: "",
   useS3Images: false,
@@ -41,9 +43,7 @@ export const useCanonryAwsStore = create((set, get) => ({
   // Browse state (S3 prefix listing)
   browseState: { loading: false, prefixes: [], error: null },
 
-  // Cognito user credentials (form fields, not persisted)
-  username: "",
-  password: "",
+  // Signed-in user's name, read from the ID token
   userLabel: "",
 
   // Sync progress
@@ -76,8 +76,6 @@ export const useCanonryAwsStore = create((set, get) => ({
 
   setStatus: (status) => set({ status }),
   setBrowseState: (browseState) => set({ browseState }),
-  setUsername: (username) => set({ username }),
-  setPassword: (password) => set({ password }),
   setUserLabel: (userLabel) => set({ userLabel }),
   setSyncProgress: (syncProgress) => set({ syncProgress }),
   setUploadPlan: (uploadPlan) => set({ uploadPlan }),
