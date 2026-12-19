@@ -312,13 +312,13 @@ export default function ImagesTab({
                 {onGenerateCoverImageScene && <button onClick={onGenerateCoverImageScene} disabled={isGenerating} className={`ilu-action-btn itab-cover-btn ${isGenerating ? "itab-cover-btn-disabled" : "itab-cover-btn-enabled"}`}>
                     {item.coverImage ? "Regen Scene" : "Gen Scene"}
                   </button>}
-                {onGenerateCoverImage && item.coverImage && (item.coverImage.status === "pending" || item.coverImage.status === "complete" || item.coverImage.status === "failed") && <button onClick={onGenerateCoverImage} disabled={isGenerating} className={`ilu-action-btn itab-cover-btn ${isGenerating ? "itab-cover-btn-disabled" : "itab-cover-btn-enabled"}`}>
+                {onGenerateCoverImage && item.coverImage && ["pending", "complete", "failed"].includes(item.coverImage.status) && <button onClick={onGenerateCoverImage} disabled={isGenerating} className={`ilu-action-btn itab-cover-btn ${isGenerating ? "itab-cover-btn-disabled" : "itab-cover-btn-enabled"}`}>
                       {item.coverImage.status === "complete" ? "Regen Image" : "Gen Image"}
                     </button>}
                 {onSelectExistingCoverImage && item.coverImage && !isGenerating && <button onClick={() => setShowCoverImagePicker(true)} className="ilu-action-btn itab-cover-btn itab-cover-btn-enabled">
                     Select Existing
                   </button>}
-                {onResetCoverImage && item.coverImage && (item.coverImage.status === "generating" || item.coverImage.status === "failed" || item.coverImage.status === "complete") && <button onClick={onResetCoverImage} className="ilu-action-btn itab-cover-btn itab-cover-btn-enabled" title="Reset cover image status back to pending">
+                {onResetCoverImage && item.coverImage && ["generating", "failed", "complete"].includes(item.coverImage.status) && <button onClick={onResetCoverImage} className="ilu-action-btn itab-cover-btn itab-cover-btn-enabled" title="Reset cover image status back to pending">
                     Reset
                   </button>}
               </div>
