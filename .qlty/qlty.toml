@@ -1,0 +1,42 @@
+config_version = "0"
+
+exclude_patterns = [
+  "**/.claude/**",
+  "**/.drift-audit/**",
+  "**/.serena/**",
+  "**/.terraform/**",
+  "**/build/**",
+  "**/coverage/**",
+  "**/dist/**",
+  "**/docs/**",
+  "**/eslint-rules/**",
+  "**/generated/**",
+  "**/infrastructure/**",
+  "**/node_modules/**",
+  "**/public/**",
+  "**/scripts/**",
+  "**/staging/**",
+  "**/target/**",
+  "**/target-clippy/**",
+  "**/target-cov/**",
+  "**/target-lambda/**",
+  "**/vendor/**",
+]
+
+test_patterns = [
+  "**/test/**",
+  "**/tests/**",
+  "**/spec/**",
+  "**/*.test.*",
+  "**/*.spec.*",
+  "**/*_test.*",
+  "**/*_spec.*",
+  "**/test_*.*",
+]
+
+[smells]
+mode = "comment"
+
+[[source]]
+name = "default"
+default = true
