@@ -5,7 +5,10 @@
  */
 
 import React, { useCallback, useRef } from "react";
-import { DEFAULT_COGNITO_DOMAIN } from "../aws/cognitoUserAuth";
+import {
+  DEFAULT_COGNITO_CLIENT_ID,
+  DEFAULT_COGNITO_DOMAIN,
+} from "../aws/cognitoUserAuth";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -200,7 +203,7 @@ function CognitoAuthSection({
             id="app-client-id"
             value={config.cognitoClientId}
             onChange={(e) => onUpdateConfig({ cognitoClientId: e.target.value })}
-            placeholder="Cognito client id"
+            placeholder={DEFAULT_COGNITO_CLIENT_ID}
             className="aws-input"
           />
         </div>

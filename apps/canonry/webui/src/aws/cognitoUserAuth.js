@@ -1,9 +1,13 @@
 // Sign-in on the Ahara pool's managed login pages (authorization code with
-// PKCE), so one Ahara session covers Canonry and the other Ahara apps. The ID
-// token goes to the identity pool for S3 credentials; the refresh token keeps
-// the session across reloads.
+// PKCE) using the shared ahara-auth-web public client, so one Ahara session
+// covers Canonry and the other Ahara apps. The access token carries the
+// ahara_apps claim used to verify Canonry authorization; the ID token goes to
+// the Cognito Identity Pool for S3 credentials; the refresh token keeps the
+// session across reloads.
 
 export const DEFAULT_COGNITO_DOMAIN = "auth.services.ahara.io";
+export const DEFAULT_COGNITO_CLIENT_ID = "4m2i6475jp25pfopefcads5je0";
+export const CANONRY_APP_KEY = "canonry";
 
 const PENDING_KEY = "canonry.aws.signIn";
 
@@ -13,7 +17,7 @@ function signInOrigin(config) {
 }
 
 function clientId(config) {
-  const id = config?.cognitoClientId?.trim();
+  const id = (config?.cognitoClientId || DEFAULT_COGNITO_CLIENT_ID).trim();
   if (!id) throw new Error("Enter the App Client ID first.");
   return id;
 }
@@ -52,12 +56,28 @@ export function usernameFromTokens(tokens) {
   return tokens?.idToken ? jwtPayload(tokens.idToken)["cognito:username"] || "" : "";
 }
 
-function tokensFromResponse(body, previousRefreshToken) {
+function assertCanonryAccess(accessToken, expectedClientId) {
+  if (!accessToken) throw new Error("Sign-in returned no access token.");
+  const payload = jwtPayload(accessToken);
+  if (payload.token_use !== "access") {
+    throw new Error("Sign-in returned an invalid access token.");
+  }
+  if (payload.client_id !== expectedClientId) {
+    throw new Error("Sign-in token was not issued for the configured Cognito client.");
+  }
+  const apps = payload.ahara_apps;
+  if (!Array.isArray(apps) || !apps.includes(CANONRY_APP_KEY)) {
+    throw new Error("This Ahara account is not authorized for Canonry.");
+  }
+}
+
+function tokensFromResponse(body, previousRefreshToken, expectedClientId) {
   if (!body?.id_token) throw new Error("Sign-in returned no ID token.");
+  assertCanonryAccess(body.access_token, expectedClientId);
   const expiresAt = (jwtPayload(body.id_token).exp || 0) * 1000 || null;
   return {
     idToken: body.id_token,
-    accessToken: body.access_token || null,
+    accessToken: body.access_token,
     refreshToken: body.refresh_token || previousRefreshToken || null,
     tokenType: "Bearer",
     expiresAt,
@@ -111,24 +131,26 @@ export async function completeSignInIfCallback(config) {
   if (!pending || !code || params.get("state") !== pending.state) {
     throw new Error("This sign-in response does not match a sign-in started here. Sign in again.");
   }
+  const activeClientId = clientId(config);
   const body = await postTokenForm(config, {
     grant_type: "authorization_code",
-    client_id: clientId(config),
+    client_id: activeClientId,
     code,
     redirect_uri: redirectUri(),
     code_verifier: pending.verifier,
   });
-  return tokensFromResponse(body, null);
+  return tokensFromResponse(body, null, activeClientId);
 }
 
 export async function refreshTokens(config, tokens) {
   if (!tokens?.refreshToken) return null;
+  const activeClientId = clientId(config);
   const body = await postTokenForm(config, {
     grant_type: "refresh_token",
-    client_id: clientId(config),
+    client_id: activeClientId,
     refresh_token: tokens.refreshToken,
   });
-  return tokensFromResponse(body, tokens.refreshToken);
+  return tokensFromResponse(body, tokens.refreshToken, activeClientId);
 }
 
 /** Ends the Ahara session in this browser and returns here. */

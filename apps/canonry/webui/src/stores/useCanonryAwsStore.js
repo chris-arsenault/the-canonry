@@ -14,25 +14,39 @@ import {
   saveAwsTokens,
   clearAwsTokens,
 } from "../aws/awsConfigStorage";
-import { DEFAULT_COGNITO_DOMAIN } from "../aws/cognitoUserAuth";
+import {
+  DEFAULT_COGNITO_CLIENT_ID,
+  DEFAULT_COGNITO_DOMAIN,
+} from "../aws/cognitoUserAuth";
 
 const DEFAULT_AWS_CONFIG = {
   region: "",
   identityPoolId: "",
   cognitoUserPoolId: "",
-  cognitoClientId: "",
+  cognitoClientId: DEFAULT_COGNITO_CLIENT_ID,
   cognitoDomain: DEFAULT_COGNITO_DOMAIN,
   imageBucket: "",
   imagePrefix: "",
   useS3Images: false,
 };
 
+function loadInitialAwsConfig() {
+  const stored = loadAwsConfig();
+  if (!stored) return { ...DEFAULT_AWS_CONFIG };
+  return {
+    ...DEFAULT_AWS_CONFIG,
+    ...stored,
+    cognitoClientId: stored.cognitoClientId || DEFAULT_COGNITO_CLIENT_ID,
+    cognitoDomain: stored.cognitoDomain || DEFAULT_COGNITO_DOMAIN,
+  };
+}
+
 export const useCanonryAwsStore = create((set, get) => ({
   // Modal state
   modalOpen: false,
 
   // Config (persisted)
-  config: loadAwsConfig() || { ...DEFAULT_AWS_CONFIG },
+  config: loadInitialAwsConfig(),
 
   // Auth tokens (persisted)
   tokens: loadAwsTokens(),
