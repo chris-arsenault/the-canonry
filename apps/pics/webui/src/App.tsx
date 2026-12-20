@@ -146,9 +146,9 @@ export default function App() {
         onCloseLightbox={g.handleCloseLightbox} onNavigate={g.handleNavigate} onCloseCompare={g.handleCloseCompare} />
 
       <footer className="app-footer">
-        <span>Copyright &copy; 2026</span>
+        <span>Copyright &copy; 2026 <img src="/tsonu-combined.png" alt="tsonu" height="14" /></span>
         <a href="https://ahara.io" target="_blank" rel="noopener noreferrer">
-          <img src="/tsonu-combined.png" alt="tsonu" height="14" />
+          <img src="/ahara.svg" alt="Ahara" width="61" height="18" />
         </a>
         <span className="app-footer-sep">&middot;</span>
         <a className="app-footer-link" href="https://theiceremembers.com" target="_blank" rel="noopener noreferrer">The Ice Remembers</a>

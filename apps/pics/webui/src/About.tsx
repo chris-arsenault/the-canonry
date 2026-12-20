@@ -274,9 +274,9 @@ export default function About({ onBack }: Readonly<AboutProps>) {
       </article>
 
       <footer className="app-footer">
-        <span>Copyright &copy; 2026</span>
+        <span>Copyright &copy; 2026 <img src="/tsonu-combined.png" alt="tsonu" height="14" /></span>
         <a href="https://ahara.io" target="_blank" rel="noopener noreferrer">
-          <img src="/tsonu-combined.png" alt="tsonu" height="14" />
+          <img src="/ahara.svg" alt="Ahara" width="61" height="18" />
         </a>
       </footer>
     </div>
