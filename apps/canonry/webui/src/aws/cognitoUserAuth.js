@@ -6,7 +6,7 @@
 // session across reloads.
 
 export const DEFAULT_COGNITO_DOMAIN = "auth.services.ahara.io";
-export const DEFAULT_COGNITO_CLIENT_ID = "4m2i6475jp25pfopefcads5je0";
+export const DEFAULT_COGNITO_CLIENT_ID = "7706gb46cqen41i9ou13u67hag";
 export const CANONRY_APP_KEY = "canonry";
 
 const PENDING_KEY = "canonry.aws.signIn";

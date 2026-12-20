@@ -35,7 +35,7 @@ describe("cognitoUserAuth", () => {
 
   it("defaults to the shared ahara-auth-web client and domain", () => {
     expect(DEFAULT_COGNITO_DOMAIN).toBe("auth.services.ahara.io");
-    expect(DEFAULT_COGNITO_CLIENT_ID).toBe("4m2i6475jp25pfopefcads5je0");
+    expect(DEFAULT_COGNITO_CLIENT_ID).toBe("7706gb46cqen41i9ou13u67hag");
     expect(CANONRY_APP_KEY).toBe("canonry");
   });
 
