@@ -13,7 +13,7 @@ function makeJwt(payload: Record<string, unknown>): string {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=/g, "");
-  const body = btoa(JSON.stringify(payload))
+  const body = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(payload))))
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=/g, "");
@@ -37,6 +37,17 @@ describe("cognitoUserAuth", () => {
     expect(DEFAULT_COGNITO_DOMAIN).toBe("auth.services.ahara.io");
     expect(DEFAULT_COGNITO_CLIENT_ID).toBe("7706gb46cqen41i9ou13u67hag");
     expect(CANONRY_APP_KEY).toBe("canonry");
+  });
+
+  it("uses the profile name for social sign-in, including non-ASCII names", () => {
+    const idToken = makeJwt({ name: " Zoë 林 ", "cognito:username": "Google_123456" });
+    expect(usernameFromTokens({ idToken })).toBe("Zoë 林");
+  });
+
+  it("does not display provider IDs when the name is missing", () => {
+    const idToken = makeJwt({ "cognito:username": "Google_123456", email: "zoe@example.org" });
+    expect(usernameFromTokens({ idToken })).toBe("zoe@example.org");
+    expect(usernameFromTokens(null)).toBe("");
   });
 
   it("completes PKCE callback when access token grants canonry for ahara-auth-web", async () => {

@@ -46,14 +46,19 @@ async function challengeFor(verifier) {
 function jwtPayload(token) {
   const part = token?.split(".")[1] || "";
   try {
-    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+    const binary = atob(part.replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return {};
   }
 }
 
 export function usernameFromTokens(tokens) {
-  return tokens?.idToken ? jwtPayload(tokens.idToken)["cognito:username"] || "" : "";
+  const profile = jwtPayload(tokens?.idToken);
+  const label = [profile.name, profile.preferred_username, profile["cognito:username"], profile.email]
+    .find((value) => typeof value === "string" && value.trim() && !/^(google|github)_\d+$/i.test(value.trim()));
+  return label?.trim() || "";
 }
 
 function assertCanonryAccess(accessToken, expectedClientId) {
